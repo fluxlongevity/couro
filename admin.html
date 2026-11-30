@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF5EE">
+  <title>Admin — Atelier Couro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FBF5EE;
+      --bg-warm-tint: #F4E9DC;
+      --surface-card: #FFFFFF;
+      --border-soft: #EDE2D5;
+      --border-strong: #DFCBB7;
+      --ink-primary: #2B1D14;
+      --ink-secondary: #6F5B4D;
+      --ink-muted: #9A8474;
+      --accent-cognac: #8E4B28;
+      --accent-cognac-dark: #70391C;
+      --accent-olive: #3F5741;
+      --danger: #B83232;
+      --danger-bg: #FFF5F5;
+      --shadow-card: 0 3px 12px rgba(43, 29, 20, 0.05);
+      --shadow-float: 0 12px 32px rgba(43, 29, 20, 0.16);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-cream);
+      color: var(--ink-primary);
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+    input, textarea, select { font: inherit; color: inherit; }
+
+    .hidden { display: none !important; }
+
+    /* ── Login View ───────────────────────────────────────────── */
+    .login-shell {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .login-brand h1 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .login-brand p {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-cognac);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-cognac);
+      background: #fff;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .form-input {
+      padding-right: 64px;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-cognac);
+      padding: 4px 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 11px;
+      background: var(--ink-primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-cognac); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error-banner {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #F6CACA;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* ── Admin Header ─────────────────────────────────────────── */
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(251, 245, 238, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cognac);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-card);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .btn-outline:hover { border-color: var(--accent-cognac); color: var(--accent-cognac); }
+
+    /* ── Main Dashboard ───────────────────────────────────────── */
+    .admin-main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1 1 220px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-card);
+      font-size: 0.86rem;
+    }
+
+    .btn-new {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--accent-cognac);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-new:hover { background: var(--accent-cognac-dark); }
+
+    /* ── Product Cards (Mobile-first -> Grid on Desktop) ─────── */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .admin-item {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .admin-item.is-inactive { opacity: 0.65; }
+
+    .item-thumb {
+      width: 72px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--bg-warm-tint);
+      flex-shrink: 0;
+    }
+
+    .item-body { flex: 1; min-width: 0; }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .item-id {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-family: monospace;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-active { background: #EAF2EB; color: var(--accent-olive); }
+    .status-pill.is-hidden { background: #F2ECE6; color: var(--ink-muted); }
+
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .item-price {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-cognac);
+      margin-top: 4px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+    }
+
+    .action-btn:hover { border-color: var(--ink-primary); }
+    .action-btn.is-danger { color: var(--danger); border-color: #F2C9C9; background: var(--danger-bg); }
+
+    /* ── Form Modal ───────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(24, 15, 10, 0.54);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.is-open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface-card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-cream);
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 0;
+    }
+
+    .image-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .image-preview-box img {
+      width: 54px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-warm-tint);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--ink-primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.is-visible { opacity: 1; }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-span-2 { grid-column: span 2; }
+      .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN (Exibida antes de qualquer acesso ao CRUD) -->
+  <section class="login-shell" id="loginView">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>Atelier Couro</h1>
+        <p>Acesso Administrativo</p>
+      </div>
+
+      <div class="error-banner hidden" id="loginError"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUser">Usuário</label>
+          <input type="text" id="loginUser" class="form-input" autocomplete="username" placeholder="admin" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPass">Senha</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPass" class="form-input" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="toggle-pass" id="togglePassBtn">Mostrar</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="loginSubmitBtn">Entrar no Painel</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PAINEL CRUD (Oculto até validação de token no servidor) -->
+  <div id="adminView" class="hidden">
+    <header class="admin-header">
+      <div class="header-inner">
+        <div>
+          <div class="brand-title">Atelier Couro</div>
+          <div class="brand-sub">Gerenciador de Produtos</div>
+        </div>
+        <div class="header-actions">
+          <a href="index.html" class="btn-outline" target="_blank" rel="noopener">Ver Loja ↗</a>
+          <button type="button" class="btn-outline" id="logoutBtn">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ativas</div>
+          <div class="stat-value" id="statActive" style="color: var(--accent-olive);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ocultas</div>
+          <div class="stat-value" id="statHidden" style="color: var(--ink-muted);">0</div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" class="search-input" placeholder="Buscar por nome, ID ou cor…">
+        <button type="button" class="btn-new" id="newProductBtn">+ Nova Bolsa</button>
+      </div>
+
+      <section class="admin-grid" id="adminGrid"></section>
+    </main>
+  </div>
+
+  <!-- MODAL CRIAR / EDITAR PRODUTO -->
+  <div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Nova Bolsa</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="error-banner hidden" id="modalError"></div>
+
+      <form id="productForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="fName">Nome *</label>
+            <input type="text" id="fName" class="form-input" placeholder="Ex: Tote Toscana" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fId">ID único *</label>
+            <input type="text" id="fId" class="form-input" placeholder="ex: tote-toscana" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fColor">Cor *</label>
+            <input type="text" id="fColor" class="form-input" placeholder="Ex: Caramelo Conhaque" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fPrice">Preço (R$) *</label>
+            <input type="number" step="0.01" min="0" id="fPrice" class="form-input" placeholder="789" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fCategoryLabel">Categoria (exibição) *</label>
+            <input type="text" id="fCategoryLabel" class="form-input" list="catPresets" placeholder="Estruturadas" required>
+            <datalist id="catPresets">
+              <option value="Estruturadas">
+              <option value="Tiracolo">
+              <option value="Dia a Dia">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fCategory">Slug da categoria *</label>
+            <input type="text" id="fCategory" class="form-input" placeholder="estruturadas" required>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label class="form-label" for="fImage">Imagem (caminho local ou URL https://) *</label>
+            <input type="text" id="fImage" class="form-input" placeholder="assets/bolsa-01.jpg" required>
+            <div class="image-preview-box">
+              <img id="fImagePreview" src="assets/bolsa-01.jpg" alt="Pré-visualização">
+              <span style="font-size: 0.74rem; color: var(--ink-muted);">Prévia em tempo real</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fLeather">Couro / Material</label>
+            <input type="text" id="fLeather" class="form-input" placeholder="Couro Bovino Grão Integral">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fSize">Dimensões</label>
+            <input type="text" id="fSize" class="form-input" placeholder="36 × 29 × 14 cm">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fHardware">Ferragens</label>
+            <input type="text" id="fHardware" class="form-input" placeholder="Latão escovado">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fBadge">Selo / Destaque</label>
+            <input type="text" id="fBadge" class="form-input" placeholder="Mais vendida">
+          </div>
+
+          <div class="form-group col-span-2">
+            <label class="form-label" for="fDescription">Descrição</label>
+            <textarea id="fDescription" class="form-input" rows="3" placeholder="Detalhes da peça…"></textarea>
+          </div>
+
+          <div class="col-span-2">
+            <label class="checkbox-row">
+              <input type="checkbox" id="fActive" checked>
+              Produto ativo e visível na loja
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelModalBtn" style="flex:1;padding:11px;border-radius:11px;">Cancelar</button>
+          <button type="submit" class="btn-primary" id="saveProductBtn" style="flex:2;">Salvar Produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw0pV85C1we3rtBNiEYT_y_LNCZXQpYMcCZs_q1a0sDsFxmpVEw_5r5thj8r575FJq0/exec';
+    const TOKEN_KEY = 'atelier_couro_admin_token';
+
+    let authToken = sessionStorage.getItem(TOKEN_KEY) || '';
+    let products = [];
+    let editingId = null;
+
+    const loginView = document.getElementById('loginView');
+    const adminView = document.getElementById('adminView');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const adminGrid = document.getElementById('adminGrid');
+    const productModal = document.getElementById('productModal');
+    const productForm = document.getElementById('productForm');
+    const modalError = document.getElementById('modalError');
+    const toastEl = document.getElementById('toast');
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function slugify(str) {
+      return String(str || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-visible');
+      setTimeout(() => toastEl.classList.remove('is-visible'), 2600);
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+      const json = await res.json();
+      if (json.unauthorized) {
+        handleSessionExpired();
+        throw new Error(json.error || 'Sessão expirada.');
+      }
+      return json;
+    }
+
+    function handleSessionExpired() {
+      authToken = '';
+      sessionStorage.removeItem(TOKEN_KEY);
+      adminView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      loginError.textContent = 'Sessão expirada. Faça login novamente.';
+      loginError.classList.remove('hidden');
+    }
+
+    function showAdminPanel() {
+      loginView.classList.add('hidden');
+      adminView.classList.remove('hidden');
+      loadProducts();
+    }
+
+    // ── Login ──────────────────────────────────────────────────
+    document.getElementById('togglePassBtn').addEventListener('click', () => {
+      const input = document.getElementById('loginPass');
+      const btn = document.getElementById('togglePassBtn');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Ocultar' : 'Mostrar';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verificando…';
+
+      try {
+        const username = document.getElementById('loginUser').value.trim();
+        const password = document.getElementById('loginPass').value;
+        const json = await apiPost({ action: 'login', username, password });
+
+        if (!json.ok || !json.token) {
+          throw new Error(json.error || 'Falha na autenticação.');
+        }
+
+        authToken = json.token;
+        sessionStorage.setItem(TOKEN_KEY, authToken);
+        loginForm.reset();
+        showAdminPanel();
+      } catch (err) {
+        loginError.textContent = err.message;
+        loginError.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try { await apiPost({ action: 'logout', token: authToken }); } catch {}
+      authToken = '';
+      sessionStorage.removeItem(TOKEN_KEY);
+      adminView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      loginError.classList.add('hidden');
+    });
+
+    // ── Listagem & Filtros ─────────────────────────────────────
+    async function loadProducts() {
+      adminGrid.innerHTML = '<p style="color:var(--ink-muted);padding:20px;">Carregando produtos da planilha…</p>';
+      try {
+        const json = await apiPost({ action: 'admin_list', token: authToken });
+        if (!json.ok) throw new Error(json.error || 'Erro ao carregar produtos');
+        products = json.data || [];
+        renderAdminGrid();
+      } catch (err) {
+        adminGrid.innerHTML = `<p style="color:var(--danger);padding:20px;">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    function renderAdminGrid() {
+      const term = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = term
+        ? products.filter(p =>
+            String(p.name).toLowerCase().includes(term) ||
+            String(p.id).toLowerCase().includes(term) ||
+            String(p.color).toLowerCase().includes(term)
+          )
+        : products;
+
+      const activeCount = products.filter(p => p.active).length;
+      document.getElementById('statTotal').textContent = products.length;
+      document.getElementById('statActive').textContent = activeCount;
+      document.getElementById('statHidden').textContent = products.length - activeCount;
+
+      if (filtered.length === 0) {
+        adminGrid.innerHTML = '<p style="color:var(--ink-muted);padding:20px;">Nenhum produto encontrado.</p>';
+        return;
+      }
+
+      adminGrid.innerHTML = filtered.map(p => {
+        const safeId = escapeHtml(p.id);
+        const safeName = escapeHtml(p.name);
+        const safeImg = escapeHtml(p.image);
+        const statusClass = p.active ? 'is-active' : 'is-hidden';
+        const statusText = p.active ? 'Ativa' : 'Oculta';
+        return `
+          <article class="admin-item ${p.active ? '' : 'is-inactive'}">
+            <img class="item-thumb" src="${safeImg}" alt="${safeName}" onerror="this.style.opacity=0.3">
+            <div class="item-body">
+              <div class="item-top">
+                <div>
+                  <div class="item-title">${safeName}</div>
+                  <div class="item-id">${safeId}</div>
+                </div>
+                <span class="status-pill ${statusClass}">${statusText}</span>
+              </div>
+              <div class="item-meta">${escapeHtml(p.categoryLabel)} • ${escapeHtml(p.color)}</div>
+              <div class="item-price">${formatBRL(p.price)}</div>
+              <div class="item-actions">
+                <button type="button" class="action-btn" data-op="edit" data-id="${safeId}">Editar</button>
+                <button type="button" class="action-btn" data-op="toggle" data-id="${safeId}">${p.active ? 'Ocultar' : 'Ativar'}</button>
+                <button type="button" class="action-btn is-danger" data-op="delete" data-id="${safeId}">Excluir</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderAdminGrid);
+
+    // ── Modal Criar / Editar ───────────────────────────────────
+    function openFormModal(product = null) {
+      modalError.classList.add('hidden');
+      editingId = product ? product.id : null;
+      document.getElementById('modalTitle').textContent = product ? `Editar: ${product.name}` : 'Nova Bolsa';
+
+      const fId = document.getElementById('fId');
+      fId.value = product ? product.id : '';
+      fId.readOnly = Boolean(product);
+      fId.style.opacity = product ? '0.65' : '1';
+
+      document.getElementById('fName').value = product ? product.name : '';
+      document.getElementById('fColor').value = product ? product.color : '';
+      document.getElementById('fPrice').value = product ? product.price : '';
+      document.getElementById('fCategoryLabel').value = product ? product.categoryLabel : '';
+      document.getElementById('fCategory').value = product ? product.category : '';
+      document.getElementById('fImage').value = product ? product.image : 'assets/bolsa-01.jpg';
+      document.getElementById('fImagePreview').src = product ? product.image : 'assets/bolsa-01.jpg';
+      document.getElementById('fLeather').value = product ? product.leather : '';
+      document.getElementById('fSize').value = product ? product.size : '';
+      document.getElementById('fHardware').value = product ? product.hardware : '';
+      document.getElementById('fBadge').value = product ? product.badge : '';
+      document.getElementById('fDescription').value = product ? product.description : '';
+      document.getElementById('fActive').checked = product ? Boolean(product.active) : true;
+
+      productModal.classList.add('is-open');
+    }
+
+    function closeFormModal() {
+      productModal.classList.remove('is-open');
+    }
+
+    document.getElementById('newProductBtn').addEventListener('click', () => openFormModal(null));
+    document.getElementById('closeModalBtn').addEventListener('click', closeFormModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeFormModal);
+
+    document.getElementById('fName').addEventListener('input', (e) => {
+      if (!editingId) document.getElementById('fId').value = slugify(e.target.value);
+    });
+    document.getElementById('fCategoryLabel').addEventListener('input', (e) => {
+      document.getElementById('fCategory').value = slugify(e.target.value);
+    });
+    document.getElementById('fImage').addEventListener('input', (e) => {
+      document.getElementById('fImagePreview').src = e.target.value.trim();
+    });
+
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      modalError.classList.add('hidden');
+      const saveBtn = document.getElementById('saveProductBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Salvando…';
+
+      const product = {
+        id:            document.getElementById('fId').value.trim(),
+        name:          document.getElementById('fName').value.trim(),
+        color:         document.getElementById('fColor').value.trim(),
+        price:         Number(document.getElementById('fPrice').value),
+        categoryLabel: document.getElementById('fCategoryLabel').value.trim(),
+        category:      document.getElementById('fCategory').value.trim(),
+        image:         document.getElementById('fImage').value.trim(),
+        leather:       document.getElementById('fLeather').value.trim(),
+        size:          document.getElementById('fSize').value.trim(),
+        hardware:      document.getElementById('fHardware').value.trim(),
+        badge:         document.getElementById('fBadge').value.trim(),
+        description:   document.getElementById('fDescription').value.trim(),
+        active:        document.getElementById('fActive').checked
+      };
+
+      try {
+        const action = editingId ? 'admin_update' : 'admin_create';
+        const json = await apiPost({ action, token: authToken, product });
+        if (!json.ok) throw new Error(json.error || 'Erro ao salvar produto.');
+
+        closeFormModal();
+        showToast(editingId ? 'Produto atualizado!' : 'Produto criado!');
+        await loadProducts();
+      } catch (err) {
+        modalError.textContent = err.message;
+        modalError.classList.remove('hidden');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Salvar Produto';
+      }
+    });
+
+    // ── Ações rápidas (Editar, Ativar/Ocultar, Excluir) ─────────
+    adminGrid.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-op]');
+      if (!btn) return;
+      const { op, id } = btn.dataset;
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+
+      if (op === 'edit') {
+        openFormModal(product);
+      } else if (op === 'toggle') {
+        btn.disabled = true;
+        try {
+          const json = await apiPost({
+            action: 'admin_update',
+            token: authToken,
+            product: { id: product.id, active: !product.active }
+          });
+          if (!json.ok) throw new Error(json.error);
+          showToast(product.active ? 'Produto ocultado da loja' : 'Produto ativado na loja');
+          await loadProducts();
+        } catch (err) {
+          showToast('Erro: ' + err.message);
+        }
+      } else if (op === 'delete') {
+        if (!confirm(`Excluir "${product.name}" permanentemente da planilha?`)) return;
+        btn.disabled = true;
+        try {
+          const json = await apiPost({ action: 'admin_delete', token: authToken, id: product.id });
+          if (!json.ok) throw new Error(json.error);
+          showToast('Produto excluído!');
+          await loadProducts();
+        } catch (err) {
+          showToast('Erro: ' + err.message);
+        }
+      }
+    });
+
+    // ── Verificação inicial de sessão ──────────────────────────
+    (async function checkSession() {
+      if (!authToken) return;
+      try {
+        const json = await apiPost({ action: 'verify', token: authToken });
+        if (json.ok) {
+          showAdminPanel();
+        } else {
+          sessionStorage.removeItem(TOKEN_KEY);
+          authToken = '';
+        }
+      } catch {
+        sessionStorage.removeItem(TOKEN_KEY);
+        authToken = '';
+      }
+    })();
+  </script>
+</body>
+</html>

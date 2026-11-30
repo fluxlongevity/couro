@@ -1026,92 +1026,10 @@
   </div>
 
   <script>
-    const PRODUCTS = [
-      {
-        id: 'tote-toscana',
-        name: 'Tote Toscana',
-        color: 'Caramelo Conhaque',
-        category: 'estruturadas',
-        categoryLabel: 'Estruturadas',
-        price: 789.00,
-        image: 'assets/bolsa-01.jpg',
-        leather: 'Couro Bovino Grão Integral',
-        size: '36 × 29 × 14 cm',
-        hardware: 'Latão escovado',
-        badge: 'Mais vendida',
-        description: 'Estruturada para acompanhar do escritório ao fim de semana. Comporta notebook de até 14", possui bolso interno com zíper YKK e forro em sarja de algodão.'
-      },
-      {
-        id: 'envelope-areia',
-        name: 'Envelope Areia',
-        color: 'Areia Natural',
-        category: 'estruturadas',
-        categoryLabel: 'Estruturadas',
-        price: 549.00,
-        image: 'assets/bolsa-02.jpg',
-        leather: 'Couro Pebbled Legítimo',
-        size: '25 × 16 × 5 cm',
-        hardware: 'Champanhe claro',
-        badge: '2 em 1',
-        description: 'Funciona como clutch de mão ou bolsa tiracolo com alça fina removível. Ideal para eventos, jantares e composições leves.'
-      },
-      {
-        id: 'saddle-sevilha',
-        name: 'Saddle Sevilha',
-        color: 'Whisky Natural',
-        category: 'tiracolo',
-        categoryLabel: 'Tiracolo',
-        price: 659.00,
-        image: 'assets/bolsa-03.jpg',
-        leather: 'Curtimento Vegetal',
-        size: '23 × 19 × 7,5 cm',
-        hardware: 'Bronze envelhecido',
-        badge: 'Artesanal',
-        description: 'Silhueta sela clássica com pesponto aparente feito com fio encerado de alta resistência. Desenvolve brilho único ao longo dos anos.'
-      },
-      {
-        id: 'baguete-roma',
-        name: 'Baguete Roma',
-        color: 'Preto Fosco',
-        category: 'tiracolo',
-        categoryLabel: 'Tiracolo',
-        price: 589.00,
-        image: 'assets/bolsa-05.jpg',
-        leather: 'Bezerro Liso Premium',
-        size: '26 × 14 × 7 cm',
-        hardware: 'Dourado polido',
-        badge: 'Clássica',
-        description: 'Linhas minimalistas para uso do dia à noite. Encaixe perfeito sob o braço com alça anatômica e compartimento interno para cartões.'
-      },
-      {
-        id: 'bucket-milao',
-        name: 'Bucket Milão',
-        color: 'Terracota',
-        category: 'dia-a-dia',
-        categoryLabel: 'Dia a Dia',
-        price: 699.00,
-        image: 'assets/bolsa-04.jpg',
-        leather: 'Couro Legítimo Nappa',
-        size: '26 × 28 × 16 cm',
-        hardware: 'Dourado fosco',
-        badge: 'Lançamento',
-        description: 'Modelo saco maleável com fechamento por cordão de couro e base reforçada. Acompanha alça de ombro removível e nécessaire interna.'
-      },
-      {
-        id: 'hobo-verona',
-        name: 'Hobo Verona',
-        color: 'Verde Oliva',
-        category: 'dia-a-dia',
-        categoryLabel: 'Dia a Dia',
-        price: 739.00,
-        image: 'assets/bolsa-06.jpg',
-        leather: 'Camurça & Couro Liso',
-        size: '34 × 31 × 13 cm',
-        hardware: 'Grafite acetinado',
-        badge: 'Edição Limitada',
-        description: 'Caimento fluido com toque aveludado em camurça legítima e acabamento reforçado na alça. Espaçosa, leve e extremamente confortável.'
-      }
-    ];
+    // ── Configuração da API (Google Apps Script Web App) ──────────
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw0pV85C1we3rtBNiEYT_y_LNCZXQpYMcCZs_q1a0sDsFxmpVEw_5r5thj8r575FJq0/exec';
+
+    let PRODUCTS = []; // preenchido via API ao carregar a página
 
     const STORAGE_KEY = 'atelier_couro_cart_v1';
     let currentFilter = 'todos';
@@ -1135,7 +1053,23 @@
     const checkoutForm = document.getElementById('checkoutForm');
 
     function formatBRL(value) {
-      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function parsePrice(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const normalized = String(val || '0').replace(/[^\d,.-]/g, '').replace(',', '.');
+      const num = Number(normalized);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function loadCart() {
@@ -1161,35 +1095,41 @@
       productsGrid.innerHTML = list.map((product, index) => {
         const installment = formatBRL(product.price / 6);
         const loadingAttr = index < 2 ? 'eager' : 'lazy';
+        const safeId = escapeHtml(product.id);
+        const safeName = escapeHtml(product.name);
+        const safeColor = escapeHtml(product.color);
+        const safeImage = escapeHtml(product.image);
+        const safeBadge = escapeHtml(product.badge);
+
         return `
-          <article class="product-card" data-id="${product.id}">
-            <div class="card-media" data-action="open-modal" data-id="${product.id}">
-              <img src="${product.image}" alt="${product.name} em couro legítimo cor ${product.color}" loading="${loadingAttr}">
+          <article class="product-card" data-id="${safeId}">
+            <div class="card-media" data-action="open-modal" data-id="${safeId}">
+              <img src="${safeImage}" alt="${safeName} em couro legítimo cor ${safeColor}" loading="${loadingAttr}">
               <button
                 type="button"
                 class="zoom-btn"
                 data-action="open-modal"
-                data-id="${product.id}"
-                aria-label="Ampliar foto de ${product.name}"
+                data-id="${safeId}"
+                aria-label="Ampliar foto de ${safeName}"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="7"></circle>
                   <path d="m20 20-3.5-3.5"></path>
                 </svg>
               </button>
-              <span class="card-badge">${product.badge}</span>
+              ${safeBadge ? `<span class="card-badge">${safeBadge}</span>` : ''}
             </div>
 
             <div class="card-body">
-              <h3 class="card-title">${product.name}</h3>
-              <span class="card-meta">Couro Legítimo • ${product.color}</span>
+              <h3 class="card-title">${safeName}</h3>
+              <span class="card-meta">Couro Legítimo • ${safeColor}</span>
 
               <div class="card-price-row">
                 <span class="card-price">${formatBRL(product.price)}</span>
                 <span class="card-installments">6x de ${installment} s/ juros</span>
               </div>
 
-              <button type="button" class="add-btn" data-action="add-cart" data-id="${product.id}">
+              <button type="button" class="add-btn" data-action="add-cart" data-id="${safeId}">
                 Comprar
               </button>
             </div>
@@ -1241,11 +1181,12 @@
     }
 
     function updateCartUI() {
-      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-      const subtotal = cart.reduce((sum, item) => {
-        const product = PRODUCTS.find(p => p.id === item.id);
-        return sum + (product ? product.price * item.qty : 0);
-      }, 0);
+      const validCart = cart
+        .map(item => ({ item, product: PRODUCTS.find(p => p.id === item.id) }))
+        .filter(entry => Boolean(entry.product));
+
+      const totalItems = validCart.reduce((sum, entry) => sum + entry.item.qty, 0);
+      const subtotal = validCart.reduce((sum, entry) => sum + entry.product.price * entry.item.qty, 0);
 
       cartBadge.textContent = totalItems;
       floatCount.textContent = totalItems === 1 ? '1 bolsa' : `${totalItems} bolsas`;
@@ -1264,21 +1205,24 @@
       }
 
       cartFooter.style.display = 'flex';
-      cartItemsContainer.innerHTML = cart.map(item => {
-        const product = PRODUCTS.find(p => p.id === item.id);
-        if (!product) return '';
+      cartItemsContainer.innerHTML = validCart.map(({ item, product }) => {
+        const safeId = escapeHtml(product.id);
+        const safeName = escapeHtml(product.name);
+        const safeColor = escapeHtml(product.color);
+        const safeLeather = escapeHtml(product.leather);
+        const safeImage = escapeHtml(product.image);
         return `
           <div class="cart-item">
-            <img src="${product.image}" alt="${product.name}">
+            <img src="${safeImage}" alt="${safeName}">
             <div class="cart-item-info">
-              <div class="cart-item-name">${product.name}</div>
-              <div class="cart-item-color">${product.color} • ${product.leather}</div>
+              <div class="cart-item-name">${safeName}</div>
+              <div class="cart-item-color">${safeColor} • ${safeLeather}</div>
               <div class="cart-item-price">${formatBRL(product.price * item.qty)}</div>
               <div class="qty-controls">
-                <button type="button" class="qty-btn" data-cart-action="dec" data-id="${product.id}" aria-label="Diminuir quantidade">−</button>
+                <button type="button" class="qty-btn" data-cart-action="dec" data-id="${safeId}" aria-label="Diminuir quantidade">−</button>
                 <span style="font-size: 0.85rem; font-weight: 600;">${item.qty}</span>
-                <button type="button" class="qty-btn" data-cart-action="inc" data-id="${product.id}" aria-label="Aumentar quantidade">+</button>
-                <button type="button" class="remove-item-btn" data-cart-action="remove" data-id="${product.id}">Remover</button>
+                <button type="button" class="qty-btn" data-cart-action="inc" data-id="${safeId}" aria-label="Aumentar quantidade">+</button>
+                <button type="button" class="remove-item-btn" data-cart-action="remove" data-id="${safeId}">Remover</button>
               </div>
             </div>
           </div>
@@ -1333,13 +1277,13 @@
     }
 
     // Event Listeners
-    document.querySelectorAll('.filter-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        currentFilter = btn.dataset.filter;
-        renderProducts();
-      });
+    document.querySelector('.filter-scroll').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      currentFilter = btn.dataset.filter;
+      renderProducts();
     });
 
     productsGrid.addEventListener('click', (e) => {
@@ -1387,26 +1331,70 @@
       if (cartAction === 'remove') removeItem(id);
     });
 
-    checkoutForm.addEventListener('submit', (e) => {
+    checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('customerName').value.trim();
-      const total = cart.reduce((sum, item) => {
-        const p = PRODUCTS.find(prod => prod.id === item.id);
-        return sum + (p ? p.price * item.qty : 0);
-      }, 0);
-      const orderCode = 'AC-' + Math.floor(10000 + Math.random() * 90000);
+      const submitBtn = checkoutForm.querySelector('.checkout-submit');
+      const existingError = checkoutForm.querySelector('.checkout-error');
+      if (existingError) existingError.remove();
 
-      cart = [];
-      saveCart();
-      updateCartUI();
-      checkoutForm.reset();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando pedido…';
 
-      cartItemsContainer.innerHTML = `
-        <div class="order-success">
-          <p style="font-weight: 700; font-size: 1rem; margin-bottom: 6px;">Pedido ${orderCode} registrado!</p>
-          <p>Obrigado, <strong>${name}</strong>. Recebemos sua seleção de ${formatBRL(total)} e enviaremos os detalhes de pagamento e rastreio pelo WhatsApp.</p>
-        </div>
-      `;
+      const name  = document.getElementById('customerName').value.trim();
+      const phone = document.getElementById('customerPhone').value.trim();
+      const cep   = document.getElementById('customerCep').value.trim();
+
+      const validItems = cart
+        .map(item => ({ item, product: PRODUCTS.find(prod => prod.id === item.id) }))
+        .filter(entry => Boolean(entry.product));
+
+      const subtotal = validItems.reduce((sum, entry) => sum + entry.product.price * entry.item.qty, 0);
+
+      const payload = {
+        customerName:  name,
+        customerPhone: phone,
+        customerCep:   cep,
+        items: validItems.map(({ item, product }) => ({
+          id: item.id,
+          name: product.name,
+          qty: item.qty
+        })),
+        total:    subtotal,
+        pixTotal: subtotal * 0.95
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method:  'POST',
+          headers: { 'Content-Type': 'text/plain' }, // Apps Script exige text/plain para evitar preflight CORS
+          body:    JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.ok || !json.orderCode) throw new Error(json.error || 'Erro ao registrar pedido');
+
+        cart = [];
+        saveCart();
+        updateCartUI();
+        checkoutForm.reset();
+
+        cartItemsContainer.innerHTML = `
+          <div class="order-success">
+            <p style="font-weight: 700; font-size: 1rem; margin-bottom: 6px;">Pedido ${escapeHtml(json.orderCode)} registrado! ✓</p>
+            <p>Obrigado, <strong>${escapeHtml(name)}</strong>. Seu pedido de ${formatBRL(subtotal)} foi salvo na planilha e entraremos em contato pelo WhatsApp.</p>
+          </div>
+        `;
+      } catch (err) {
+        console.warn('Falha ao gravar pedido na planilha:', err);
+        const errBox = document.createElement('p');
+        errBox.className = 'checkout-error';
+        errBox.style.cssText = 'color:#9B2C2C;background:#FFF5F5;border:1px solid #FEB2B2;border-radius:8px;padding:8px 10px;font-size:0.78rem;text-align:center;';
+        errBox.textContent = 'Não foi possível enviar o pedido agora. Verifique sua conexão e tente novamente.';
+        checkoutForm.prepend(errBox);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Finalizar Pedido';
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1416,8 +1404,77 @@
       }
     });
 
-    renderProducts();
-    updateCartUI();
+    // ── Carrega produtos da API ao iniciar ───────────────────────
+    async function init() {
+      const cachedCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartBadge.textContent = cachedCount;
+
+      // Mostra skeleton enquanto carrega
+      productsGrid.innerHTML = Array(4).fill(0).map(() => `
+        <div class="product-card" style="opacity:0.45;pointer-events:none;">
+          <div class="card-media" style="background:var(--bg-warm-tint);border-radius:var(--radius-media);aspect-ratio:3/4;"></div>
+          <div class="card-body" style="gap:8px;padding-top:12px;">
+            <div style="height:14px;width:70%;border-radius:6px;background:var(--border-soft);"></div>
+            <div style="height:11px;width:50%;border-radius:6px;background:var(--border-soft);"></div>
+            <div style="height:14px;width:40%;border-radius:6px;background:var(--border-soft);margin-top:4px;"></div>
+          </div>
+        </div>
+      `).join('');
+
+      try {
+        const res  = await fetch(`${API_URL}?action=produtos`, { cache: 'no-store' });
+        const json = await res.json();
+
+        if (json.ok && Array.isArray(json.data) && json.data.length > 0) {
+          PRODUCTS = json.data.map(p => ({ ...p, price: parsePrice(p.price) }));
+          _buildFilterChips();
+        } else {
+          throw new Error('Resposta vazia ou erro da API');
+        }
+      } catch (err) {
+        console.warn('Falha ao carregar API, usando dados locais:', err);
+        // Fallback: produtos embutidos (nunca ficará em branco)
+        PRODUCTS = [
+          { id:'tote-toscana',   name:'Tote Toscana',   color:'Caramelo Conhaque', category:'estruturadas', categoryLabel:'Estruturadas', price:789, image:'assets/bolsa-01.jpg', leather:'Couro Bovino Grão Integral', size:'36 × 29 × 14 cm',  hardware:'Latão escovado',    badge:'Mais vendida',    description:'Estruturada para o escritório ao fim de semana. Comporta notebook de até 14", bolso interno com zíper YKK e forro em sarja de algodão.' },
+          { id:'envelope-areia', name:'Envelope Areia', color:'Areia Natural',     category:'estruturadas', categoryLabel:'Estruturadas', price:549, image:'assets/bolsa-02.jpg', leather:'Couro Pebbled Legítimo',     size:'25 × 16 × 5 cm',   hardware:'Champanhe claro',   badge:'2 em 1',          description:'Clutch de mão ou tiracolo com alça fina removível. Ideal para eventos e jantares.' },
+          { id:'saddle-sevilha', name:'Saddle Sevilha', color:'Whisky Natural',    category:'tiracolo',     categoryLabel:'Tiracolo',     price:659, image:'assets/bolsa-03.jpg', leather:'Curtimento Vegetal',         size:'23 × 19 × 7,5 cm', hardware:'Bronze envelhecido', badge:'Artesanal',       description:'Silhueta sela com pesponto aparente em fio encerado. Desenvolve brilho único ao longo dos anos.' },
+          { id:'baguete-roma',   name:'Baguete Roma',   color:'Preto Fosco',       category:'tiracolo',     categoryLabel:'Tiracolo',     price:589, image:'assets/bolsa-05.jpg', leather:'Bezerro Liso Premium',       size:'26 × 14 × 7 cm',   hardware:'Dourado polido',    badge:'Clássica',        description:'Linhas minimalistas do dia à noite. Encaixe perfeito sob o braço com compartimento para cartões.' },
+          { id:'bucket-milao',   name:'Bucket Milão',   color:'Terracota',         category:'dia-a-dia',    categoryLabel:'Dia a Dia',    price:699, image:'assets/bolsa-04.jpg', leather:'Couro Legítimo Nappa',       size:'26 × 28 × 16 cm',  hardware:'Dourado fosco',     badge:'Lançamento',      description:'Modelo saco com fechamento por cordão de couro. Alça removível e nécessaire interna.' },
+          { id:'hobo-verona',    name:'Hobo Verona',    color:'Verde Oliva',       category:'dia-a-dia',    categoryLabel:'Dia a Dia',    price:739, image:'assets/bolsa-06.jpg', leather:'Camurça & Couro Liso',       size:'34 × 31 × 13 cm',  hardware:'Grafite acetinado', badge:'Edição Limitada', description:'Caimento fluido em camurça legítima. Espaçosa, leve e extremamente confortável.' }
+        ];
+        _buildFilterChips();
+      }
+
+      renderProducts();
+      updateCartUI();
+    }
+
+    function _buildFilterChips() {
+      const seen = new Set();
+      const cats = PRODUCTS.filter(p => {
+        if (!p.category || seen.has(p.category)) return false;
+        seen.add(p.category);
+        return true;
+      });
+
+      if (currentFilter !== 'todos' && !seen.has(currentFilter)) {
+        currentFilter = 'todos';
+      }
+
+      const nav = document.querySelector('.filter-scroll');
+      const total = PRODUCTS.length;
+      const allActive = currentFilter === 'todos' ? ' is-active' : '';
+      nav.innerHTML = `<button type="button" class="filter-chip${allActive}" data-filter="todos">Todas (${total})</button>`
+        + cats.map(c => {
+            const count = PRODUCTS.filter(p => p.category === c.category).length;
+            const safeCat = escapeHtml(c.category);
+            const safeLabel = escapeHtml(c.categoryLabel || c.category);
+            const isActive = currentFilter === c.category ? ' is-active' : '';
+            return `<button type="button" class="filter-chip${isActive}" data-filter="${safeCat}">${safeLabel} (${count})</button>`;
+          }).join('');
+    }
+
+    init();
   </script>
 </body>
 </html>

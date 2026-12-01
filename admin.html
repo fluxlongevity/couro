@@ -602,9 +602,9 @@
 
           <div class="form-group col-span-2">
             <label class="form-label" for="fImage">Imagem (caminho local ou URL https://) *</label>
-            <input type="text" id="fImage" class="form-input" placeholder="assets/bolsa-01.jpg" required>
+            <input type="text" id="fImage" class="form-input" placeholder="assets/bolsa-01.webp" required>
             <div class="image-preview-box">
-              <img id="fImagePreview" src="assets/bolsa-01.jpg" alt="Pré-visualização">
+              <img id="fImagePreview" src="assets/bolsa-01.webp" alt="Pré-visualização">
               <span style="font-size: 0.74rem; color: var(--ink-muted);">Prévia em tempo real</span>
             </div>
           </div>
@@ -855,8 +855,8 @@
       document.getElementById('fPrice').value = product ? product.price : '';
       document.getElementById('fCategoryLabel').value = product ? product.categoryLabel : '';
       document.getElementById('fCategory').value = product ? product.category : '';
-      document.getElementById('fImage').value = product ? product.image : 'assets/bolsa-01.jpg';
-      document.getElementById('fImagePreview').src = product ? product.image : 'assets/bolsa-01.jpg';
+      document.getElementById('fImage').value = product ? product.image : 'assets/bolsa-01.webp';
+      document.getElementById('fImagePreview').src = product ? product.image : 'assets/bolsa-01.webp';
       document.getElementById('fLeather').value = product ? product.leather : '';
       document.getElementById('fSize').value = product ? product.size : '';
       document.getElementById('fHardware').value = product ? product.hardware : '';
